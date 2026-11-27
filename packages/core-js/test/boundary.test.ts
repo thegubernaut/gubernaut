@@ -1,0 +1,113 @@
+/**
+ * The numeric boundary the README promises, tested against the two faults listed
+ * under "Known faults in 1.0.x".
+ *
+ * Both tests FAIL on 1.0.1 and 1.0.2, on purpose. They are written before the fix
+ * planned for 1.0.3, so that the fix starts red and is done when they pass. Do not
+ * weaken them to make a change pass: if one is wrong, say why and hand it back.
+ *
+ * Each test also checks something that must keep working, so a "fix" that refuses
+ * everything cannot turn it green. Each failure message names every input that got
+ * through, not only the first.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+
+import { Governor, INITIAL_STATE, GubernautBoundaryError, GubernautError } from "../src/index.ts";
+import type { ControllerState } from "../src/index.ts";
+
+const cast = <T>(v: unknown) => v as T;
+
+/** Values that are not numbers, each of which JavaScript can read as one in range. */
+const READ_AS_A_NUMBER: ReadonlyArray<readonly [string, unknown]> = [
+  ["null", null],
+  ['""', ""],
+  ['"0.5"', "0.5"],
+  ['" 0.5 "', " 0.5 "],
+  ["true", true],
+  ["false", false],
+  ["[0.5]", [0.5]],
+  ["[]", []],
+  ["[[0.5]]", [[0.5]]],
+  ["{ valueOf() { return 0.5 } }", { valueOf: () => 0.5 }],
+  ["new Date(0)", new Date(0)],
+];
+
+const FIELDS = ["intensity", "valence", "repetition"] as const;
+
+test("tick() refuses a value that is not a number, and does not advance state", async () => {
+  // Positive control: three finite numbers in range still tick.
+  const control = await Governor.create();
+  const ok = { intensity: 0.5, valence: -0.5, repetition: 0.5 };
+  assert.equal(Governor.accepts(ok), true);
+  assert.doesNotThrow(() => control.tick(ok));
+
+  const got: string[] = [];
+  for (const field of FIELDS) {
+    for (const [label, value] of READ_AS_A_NUMBER) {
+      const t = { intensity: 0.5, valence: -0.5, repetition: 0.5 };
+      t[field] = cast<number>(value);
+      const gov = await Governor.create();
+      const before = gov.state;
+      // accepts() says no for all of these today. tick() has to agree.
+      assert.equal(Governor.accepts(t), false, `${field}=${label}: accepts() changed its mind`);
+      try {
+        gov.tick(t);
+        got.push(`${field}=${label}: tick() accepted it`);
+        continue;
+      } catch (e) {
+        if (!(e instanceof GubernautBoundaryError)) {
+          got.push(`${field}=${label}: threw ${String(e)} instead of GubernautBoundaryError`);
+        }
+      }
+      if (JSON.stringify(gov.state) !== JSON.stringify(before)) {
+        got.push(`${field}=${label}: refused, but state advanced`);
+      }
+    }
+  }
+  assert.deepEqual(got, [], `tick() let ${got.length} non-number inputs through`);
+});
+
+/** A start state that is not four finite numbers. */
+const BAD_STATES: ReadonlyArray<readonly [string, unknown]> = [
+  ...(["equilibrium", "arousal", "perseveration", "recovery"] as const).flatMap((k) => [
+    [`${k}: NaN`, { ...INITIAL_STATE, [k]: NaN }],
+    [`${k}: Infinity`, { ...INITIAL_STATE, [k]: Infinity }],
+    [`${k}: -Infinity`, { ...INITIAL_STATE, [k]: -Infinity }],
+    [`${k}: "x"`, { ...INITIAL_STATE, [k]: "x" }],
+    [`${k}: null`, { ...INITIAL_STATE, [k]: null }],
+    [`${k}: missing`, Object.fromEntries(Object.entries(INITIAL_STATE).filter(([n]) => n !== k))],
+  ] as const),
+  ["all four NaN", { equilibrium: NaN, arousal: NaN, perseveration: NaN, recovery: NaN }],
+  ["{}", {}],
+  ["null", null],
+];
+
+test("create(initial) refuses a state that is not four finite numbers", async () => {
+  // Positive controls: no argument, and a state a real run produced, still work, and the
+  // second one carries on exactly as the governor it was taken from.
+  assert.ok(await Governor.create());
+  const running = await Governor.create();
+  const turns = [
+    { intensity: 0.9, valence: -0.9, repetition: 0.9 },
+    { intensity: 0.9, valence: -0.9, repetition: 0.95 },
+    { intensity: 0.3, valence: 0.1, repetition: 0.2 },
+  ];
+  for (const t of turns) running.tick(t);
+  const resumed = await Governor.create(running.state);
+  const next = { intensity: 0.4, valence: -0.3, repetition: 0.6 };
+  assert.deepEqual(resumed.tick(next), running.tick(next), "a valid state must resume the run");
+
+  const got: string[] = [];
+  for (const [label, state] of BAD_STATES) {
+    try {
+      await Governor.create(cast<ControllerState>(state));
+      got.push(`${label}: create() accepted it`);
+    } catch (e) {
+      if (!(e instanceof GubernautError)) {
+        got.push(`${label}: threw ${String(e)}, which is not a GubernautError`);
+      }
+    }
+  }
+  assert.deepEqual(got, [], `create() let ${got.length} bad starting states through`);
+});
