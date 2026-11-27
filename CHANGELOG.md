@@ -54,6 +54,12 @@ they run. `gcc-core` stays at 1.0.1: its deprecation notice already points to
   every prose install command already is (`docs/INSTALL_COMMAND_POLICY.md`).
 - `@gubernaut/plugin-gcc`'s lockfile recorded its own version as `0.1.0` through the 1.0.0
   and 1.0.1 releases. It now matches the manifest.
+- **A sentence in `@gubernaut/core`'s README was false, and is corrected.** It said the controller
+  "accepts three finite floats in range and refuses everything else". In the JavaScript package
+  it does not. `tick()` reads `null`, `true`, `"0.5"` and `[0.5]` as numbers instead of refusing
+  them, and `Governor.create(initial)` does not check `initial`. Both are listed under "Known
+  faults in 1.0.x" in that README and in `docs/LIMITS.md`, with the way around them. The code is
+  unchanged, and a fix is planned for 1.0.3.
 
 **The controller did not change.** No crate source was touched. The wasm drift check could
 not be run on the machine that prepared this release (no `wasm32` target there), so it is

@@ -57,10 +57,12 @@ deliberately does not: hard-stopping the upstream call so the tokens are never s
 
 ## The numeric boundary
 
-The controller accepts three finite floats in range and refuses everything else, throwing
-`GubernautBoundaryError`. That refusal is the design, not an inconvenience: out-of-range
-input is rejected rather than clamped, because silently coercing whatever arrives is exactly
-how a text channel reaches a numeric layer.
+The design is that the controller takes three finite floats in range and rejects anything
+else rather than clamping it, because silently coercing whatever arrives is exactly how a
+text channel reaches a numeric layer. In 1.0.x `tick()` throws `GubernautBoundaryError` on
+`NaN`, `Infinity`, `undefined`, `{}`, text that is not a number such as `"abc"`, and a number
+outside its range. It does not throw on every value that is not a number: see
+[Known faults in 1.0.x](#known-faults-in-10x).
 
 ```js
 import { Governor, GubernautBoundaryError } from "@gubernaut/core";
@@ -79,6 +81,40 @@ because the layer takes numbers. That is an architectural property of this packa
 nothing about whatever produces your telemetry: if your sensor can be talked into reporting
 a low intensity, the controller will faithfully act on a low intensity. Gubernaut is not
 injection-proof, and there is no jailbreak success-rate figure here because none was measured.
+
+## Known faults in 1.0.x
+
+Two faults, reproduced on the published 1.0.1 and on the 1.0.2 source. A fix is planned for
+1.0.3. Three finite floats in range, ticked from the default state, are not affected: that is
+what the parity corpus below tests.
+
+**1. `tick()` reads some values that are not numbers as numbers.** It accepts `null` and `""`
+(read as 0), `true` (1), `false` (0), numeric text such as `"0.5"` (0.5), `[0.5]` (0.5), `[]`
+(0), an object with a `valueOf` method, and a `Date` (its timestamp), and it advances state on
+them. `Governor.accepts()` returns false for each. The controller still receives only numbers.
+What it does not do is tell you a value was not one: a sensor that drops a field and sends
+`null` is read as 0, which the controller treats as calm.
+
+**2. `Governor.create(initial)` does not check `initial`.** It accepts `NaN`, `Infinity`,
+`-Infinity`, a string or `null` in a field, missing fields, and `null` as the whole argument.
+The first tick then runs from a state no valid history produces. In the cases tried, a first
+tick of `{ intensity: 0, valence: 0, repetition: 0 }` returned `INHIBIT` from
+`{ ...INITIAL_STATE, arousal: NaN }` and `REGROUND` from `{}`, where the default state returns
+`DEFAULT`.
+
+```js
+Governor.accepts({ intensity: null, valence: 0, repetition: 0 });   // false
+gov.tick({ intensity: null, valence: 0, repetition: 0 });           // accepted, read as 0
+```
+
+**Until 1.0.3:**
+
+- Check with `Governor.accepts(t)` and call `tick(t)` only when it returns true. When it
+  returns false, your sensor is wrong: report that and do not tick.
+- Do not pass a stored or computed state to `create()`. Call it with no argument and rebuild
+  the state by replaying the turns through `tick()`.
+
+The same list is in [`docs/LIMITS.md`](https://github.com/thegubernaut/gubernaut/blob/main/docs/LIMITS.md#known-faults-in-10x).
 
 ## Determinism and parity
 
