@@ -21,10 +21,13 @@ export class GubernautWasmError extends GubernautError {
 /**
  * Telemetry was outside the finite unit range the controller accepts.
  *
- * This is the token-free boundary doing its job, not a bug. The controller
- * takes three bounded numbers and nothing else; anything that is not a finite
- * float in range is refused at the door rather than coerced, because coercion
- * is how a text channel gets in.
+ * This is the token-free boundary doing its job, not a bug. The design is that
+ * the controller takes three bounded numbers and nothing else, and refuses
+ * anything else rather than coercing it, because coercion is how a text
+ * channel gets in. In 1.0.x the refusal covers `NaN`, `Infinity`, `undefined`,
+ * `{}`, text that JavaScript cannot read as a number, and numbers outside the
+ * range, but not every value that is not a number: see "Known faults in
+ * 1.0.x" in the package README.
  */
 export class GubernautBoundaryError extends GubernautError {
   readonly telemetry: { intensity: number; valence: number; repetition: number };

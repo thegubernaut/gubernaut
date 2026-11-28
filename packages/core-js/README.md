@@ -59,10 +59,10 @@ deliberately does not: hard-stopping the upstream call so the tokens are never s
 
 The design is that the controller takes three finite floats in range and rejects anything
 else rather than clamping it, because silently coercing whatever arrives is exactly how a
-text channel reaches a numeric layer. In 1.0.x `tick()` throws `GubernautBoundaryError` on
-`NaN`, `Infinity`, `undefined`, `{}`, text that is not a number such as `"abc"`, and a number
-outside its range. It does not throw on every value that is not a number: see
-[Known faults in 1.0.x](#known-faults-in-10x).
+text channel reaches a numeric layer. In 1.0.x `tick()` throws `GubernautBoundaryError` when a
+field is `NaN`, `Infinity`, `undefined`, `{}`, text that JavaScript cannot read as a number,
+such as `"abc"`, or a number outside its range. It does not throw on every value that is not a
+number: see [Known faults in 1.0.x](#known-faults-in-10x).
 
 ```js
 import { Governor, GubernautBoundaryError } from "@gubernaut/core";
@@ -88,12 +88,14 @@ Two faults, reproduced on the published 1.0.1 and on the 1.0.2 source. A fix is 
 1.0.3. Three finite floats in range, ticked from the default state, are not affected: that is
 what the parity corpus below tests.
 
-**1. `tick()` reads some values that are not numbers as numbers.** It accepts `null` and `""`
-(read as 0), `true` (1), `false` (0), numeric text such as `"0.5"` (0.5), `[0.5]` (0.5), `[]`
-(0), an object with a `valueOf` method, and a `Date` (its timestamp), and it advances state on
-them. `Governor.accepts()` returns false for each. The controller still receives only numbers.
-What it does not do is tell you a value was not one: a sensor that drops a field and sends
-`null` is read as 0, which the controller treats as calm.
+**1. `tick()` reads some values that are not numbers as numbers.** When JavaScript converts the
+value to a number in range, `tick()` uses that number and advances state, with no error.
+Examples: `null` and `""` (read as 0), `true` (1), `false` (0), text that JavaScript reads as a
+number, such as `"0.5"` (0.5) or blank text `"  "` (0), `[0.5]` (0.5), `[]` (0), `new Date(0)`
+(0), and an object whose `valueOf` or `toString` returns a number or text that reads as one.
+`Governor.accepts()` returns false for each. The controller still receives only numbers. What
+it does not do is tell you a value was not one: a sensor that reports `null` for a field it
+could not read is read as 0, which the controller treats as calm.
 
 **2. `Governor.create(initial)` does not check `initial`.** It accepts `NaN`, `Infinity`,
 `-Infinity`, a string or `null` in a field, missing fields, and `null` as the whole argument.
@@ -110,7 +112,10 @@ gov.tick({ intensity: null, valence: 0, repetition: 0 });           // accepted,
 **Until 1.0.3:**
 
 - Check with `Governor.accepts(t)` and call `tick(t)` only when it returns true. When it
-  returns false, your sensor is wrong: report that and do not tick.
+  returns false, your sensor is wrong: report that and do not tick. If `t` can be `null` or
+  `undefined`, check that first: `accepts` throws a `TypeError` on it.
+- Pass a plain object. `accepts` and `tick` each read the fields, so an object with getters,
+  or a `Proxy`, can pass the first and still be coerced by the second.
 - Do not pass a stored or computed state to `create()`. Call it with no argument and rebuild
   the state by replaying the turns through `tick()`.
 
