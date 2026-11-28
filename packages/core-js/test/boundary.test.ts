@@ -84,8 +84,9 @@ const BAD_STATES: ReadonlyArray<readonly [string, unknown]> = [
 ];
 
 test("create(initial) refuses a state that is not four finite numbers", async () => {
-  // Positive controls: no argument, and a state a real run produced, still work, and the
-  // second one carries on exactly as the governor it was taken from.
+  // Positive controls: no argument, a state a real run produced, and a state captured inside
+  // a recovery window still work, and each resumed one carries on exactly as the governor it
+  // was taken from.
   assert.ok(await Governor.create());
   const running = await Governor.create();
   const turns = [
@@ -97,6 +98,21 @@ test("create(initial) refuses a state that is not four finite numbers", async ()
   const resumed = await Governor.create(running.state);
   const next = { intensity: 0.4, valence: -0.3, repetition: 0.6 };
   assert.deepEqual(resumed.tick(next), running.tick(next), "a valid state must resume the run");
+
+  // A state captured inside a recovery window has recovery > 1. A fix that treats recovery
+  // like the other three fields, or only accepts 0, would refuse it.
+  const cooling = await Governor.create();
+  const coolingTurns = [
+    { intensity: 0.9, valence: -0.9, repetition: 0.2 },
+    { intensity: 0.9, valence: -0.9, repetition: 0.2 },
+    { intensity: 0.1, valence: 0.6, repetition: 0.0 },
+  ];
+  for (const t of coolingTurns) cooling.tick(t);
+  assert.ok(cooling.state.recovery > 1, "the control state must be inside a recovery window");
+  const resumedCooling = await Governor.create(cooling.state);
+  const afterCooling = { intensity: 0.2, valence: 0.3, repetition: 0.1 };
+  assert.deepEqual(resumedCooling.tick(afterCooling), cooling.tick(afterCooling),
+    "a state captured mid-recovery must resume the run");
 
   const got: string[] = [];
   for (const [label, state] of BAD_STATES) {
