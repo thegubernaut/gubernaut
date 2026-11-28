@@ -58,8 +58,8 @@ they run. `gcc-core` stays at 1.0.1: its deprecation notice already points to
   "accepts three finite floats in range and refuses everything else". In the JavaScript package
   it does not. `tick()` reads `null`, `true`, `"0.5"` and `[0.5]` as numbers instead of refusing
   them, and `Governor.create(initial)` does not check `initial`. Both are listed under "Known
-  faults in 1.0.x" in that README and in `docs/LIMITS.md`, with the way around them. The code is
-  unchanged, and a fix is planned for 1.0.3.
+  faults in 1.0.x" in that README and in `docs/LIMITS.md`, with the way around them. The
+  controller's behaviour is unchanged, and a fix is planned for 1.0.3.
 
 **The controller did not change.** No crate source was touched. The wasm drift check could
 not be run on the machine that prepared this release (no `wasm32` target there), so it is

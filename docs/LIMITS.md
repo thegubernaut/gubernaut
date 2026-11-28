@@ -4,7 +4,7 @@ What Gubernaut does not do, what has not been measured, and where the numbers st
 applying. Read this before you deploy it.
 
 Nothing here is a roadmap item in disguise. These are the current boundaries of the
-measured record.
+measured record. Known faults, below, are defects with a fix planned.
 
 ---
 
@@ -38,20 +38,23 @@ the default state, are not affected: the parity corpus tests that.
 
 | Call | Input | What happens |
 |---|---|---|
-| `tick()` | `null`, `""`, `true`, `false`, numeric text such as `"0.5"`, `[0.5]`, `[]`, an object with a `valueOf` method, a `Date` | Accepted and read as a number: `null` and `""` as 0, `true` as 1, `false` as 0, `"0.5"` as 0.5. State advances. `Governor.accepts()` returns false for the same input. |
+| `tick()` | `null`, `""`, `true`, `false`, text that JavaScript reads as a number, such as `"0.5"`, or blank text, `[0.5]`, `[]`, `new Date(0)`, an object whose `valueOf` or `toString` returns a number or text that reads as one | Accepted and read as a number, when that number is in range: `null` and `""` as 0, `true` as 1, `false` as 0, `"0.5"` as 0.5. State advances. `Governor.accepts()` returns false for the same input. |
 | `Governor.create(initial)` | `NaN`, `Infinity`, `-Infinity`, a string or `null` in a field, missing fields, `null` as the whole argument | Accepted without a check. The first tick runs from a state no valid history produces. In the cases tried, a first tick of three zeros returned `INHIBIT` from `{ ...INITIAL_STATE, arousal: NaN }` and `REGROUND` from `{}`, where the default state returns `DEFAULT`. |
 
 The controller still receives only numbers. The first fault is that a value that is not a
-number is read as one without an error: a sensor that drops a field and sends `null` is read
-as 0, which the controller treats as calm.
+number is read as one without an error: a sensor that reports `null` for a field it could
+not read is read as 0, which the controller treats as calm.
 
 **Until 1.0.3.** Check with `Governor.accepts(t)` and call `tick(t)` only when it returns
-true. Do not pass a stored or computed state to `create()`: call it with no argument and
-rebuild the state by replaying the turns through `tick()`.
+true. If `t` can be `null` or `undefined`, check that first: `accepts` throws a `TypeError`
+on it. Pass a plain object, because `accepts` and `tick` each read the fields, and an object
+with getters, or a `Proxy`, can pass the first and still be coerced by the second. Do not
+pass a stored or computed state to `create()`: call it with no argument and rebuild the state
+by replaying the turns through `tick()`.
 
 **Rust and Python.** Both refuse the first kind of input: Rust takes `f64` and returns an
 error for `NaN`, infinities and out-of-range values, and Python raises `TypeError` or
-`ValueError`. Neither checks a starting state: both accept a `ControllerState` with `NaN` or
+`ValueError` (`OverflowError` for an integer too large for a float). Neither checks a starting state: both accept a `ControllerState` with `NaN` or
 infinite fields and return a decision from it.
 
 ---
