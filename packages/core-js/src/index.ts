@@ -106,10 +106,14 @@ export class Governor {
   /**
    * Run one governed turn.
    *
-   * Throws {@link GubernautBoundaryError} if the telemetry is not three finite
-   * numbers in range. That refusal is the token-free boundary and is deliberate:
-   * out-of-range input is rejected rather than clamped, because silently
-   * coercing whatever arrives is how a text channel reaches a numeric layer.
+   * Throws {@link GubernautBoundaryError} when a field is `NaN`, `Infinity`,
+   * `undefined`, `{}`, text that JavaScript cannot read as a number, or a
+   * number outside its range. Out-of-range input is rejected rather than
+   * clamped.
+   *
+   * Known fault in 1.0.x: some values that are not numbers, such as `null`,
+   * `true` and `"0.5"`, are read as numbers instead of refused. Check
+   * {@link Governor.accepts} first.
    */
   tick(t: Telemetry): Decision {
     const s = this.#state;
@@ -141,8 +145,12 @@ export class Governor {
   }
 
   /**
-   * Whether this telemetry would be accepted, without advancing state.
-   * Useful for validating a sensor's output before wiring it in.
+   * Whether this telemetry is three finite numbers in range, without advancing
+   * state. Useful for validating a sensor's output before wiring it in.
+   *
+   * In 1.0.x `tick()` also accepts some values that are not numbers, and this
+   * returns false for them: call `tick()` only when this returns true. Throws
+   * a `TypeError` if `t` is `null` or `undefined`.
    */
   static accepts(t: Telemetry): boolean {
     const fin = (x: number) => Number.isFinite(x);
