@@ -9,7 +9,7 @@
 
 <p align="center">
   <b>Your agent stopped making progress. The bill did not.</b><br>
-  Gubernaut spots an agent stuck in a loop and stops the next call before it is sent.
+  A governor for AI agents. Gubernaut spots an agent stuck in a loop and stops the next call before it is sent.
 </p>
 
 <p align="center">
@@ -33,6 +33,9 @@
 
 An agent sends the same request again, word for word. Each retry sends the whole conversation back,
 and you pay for all of it. Nothing inside the loop knows it is a loop. You find out from the bill.
+
+The steam engine got a governor in 1788. AI agents need one too. From software, to money, to
+machines. Only software is released; money and machines are a direction, not products.
 
 ## See it first
 
@@ -116,8 +119,8 @@ number is a script output: [receipts/](receipts/). The research record, with the
 
 - **It is not injection-proof.** Injection resistance is claimed for the controller only, the part that
   reads numbers and no text. That boundary is architectural and not yet adversarially tested.
-- **It does not catch every loop.** Assistant and tool messages are not appraised, so a retry loop
-  confined to those roles is outside what this detector covers.
+- **It does not catch every loop.** Only user messages are scored, so a loop made only of assistant and
+  tool messages gets past it.
 - **The first three tries are paid.** The stop lands at turn 4.
 
 Read [docs/LIMITS.md](docs/LIMITS.md) before you deploy it.
