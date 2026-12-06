@@ -71,13 +71,15 @@ gubernaut-proxy --upstream https://api.openai.com     # binds 127.0.0.1:8000
 client = OpenAI(base_url="http://localhost:8000/v1")   # the one line of adoption
 ```
 
-Any OpenAI-compatible client works. The OpenAI SDK, LangChain, LlamaIndex, AutoGen and ElizaOS each
-adopt it in one line: [examples/](examples/). A stopped call comes back as an ordinary completion that
+Any client that calls the chat completions route (`/v1/chat/completions`) works. The OpenAI SDK,
+LangChain, LlamaIndex, AutoGen and ElizaOS each adopt it in one line: [examples/](examples/). Tiller
+governs only that route: a call to the newer Responses API (`client.responses.create`) is refused
+with a 403, never forwarded ungoverned ([configuration](docs/configuration.md)). A stopped call comes back as an ordinary completion that
 costs nothing, with a reply starting `[GCC]` and the header `x-gcc-hard-stop: true`.
 
 | Product | How it runs | Install |
 | --- | --- | --- |
-| **Gubernaut Tiller** | A local proxy that speaks the OpenAI API. It stops a looping call itself | `pip install gubernaut-sdk` |
+| **Gubernaut Tiller** | A local proxy for the OpenAI chat completions API. It stops a looping call itself | `pip install gubernaut-sdk` |
 | **Gubernaut Keel** | A library inside your program. It decides, and your code does the stopping. No proxy, no network hop | `npm install @gubernaut/core` · `cargo add gubernaut-core` |
 | ElizaOS plugin | A client of Tiller. It does nothing without the proxy running | `npm install @gubernaut/plugin-gcc` |
 
@@ -85,7 +87,7 @@ costs nothing, with a reply starting `[GCC]` and the header `x-gcc-hard-stop: tr
 
 ```mermaid
 flowchart LR
-  A["Your agent<br/>any OpenAI-compatible client"] -->|"request"| P["Gubernaut Tiller<br/>127.0.0.1:8000"]
+  A["Your agent<br/>any chat completions client"] -->|"request"| P["Gubernaut Tiller<br/>127.0.0.1:8000"]
   P -->|"three numbers:<br/>intensity, valence, repetition"| C["Controller<br/>deterministic, reads no text"]
   C -->|"posture"| P
   P -->|"DEFAULT or INHIBIT:<br/>the call goes upstream"| U["Your model"]

@@ -1,6 +1,6 @@
 ---
 name: gubernaut
-description: Add Gubernaut to a project so an LLM agent stuck in a retry loop is stopped before the next call is billed. Use when the user's agent loops, repeats the same request, runs up an API bill, or when they ask to add Gubernaut, Tiller, Keel, a loop breaker or a runaway-spend guard to code that calls an OpenAI-compatible API (OpenAI SDK, LangChain, LlamaIndex, AutoGen, ElizaOS) or runs an agent loop in JavaScript, TypeScript or Rust.
+description: Add Gubernaut to a project so an LLM agent stuck in a retry loop is stopped before the next call is billed. Use when the user's agent loops, repeats the same request, runs up an API bill, or when they ask to add Gubernaut, Tiller, Keel, a loop breaker or a runaway-spend guard to code that calls an OpenAI-compatible chat completions API (OpenAI SDK, LangChain, LlamaIndex, AutoGen, ElizaOS) or runs an agent loop in JavaScript, TypeScript or Rust.
 ---
 
 # Add Gubernaut to a project
@@ -13,11 +13,13 @@ how the user's code runs, change as little as possible, then prove the stop work
 
 | The code | Use | Why |
 | --- | --- | --- |
-| Calls an OpenAI-compatible API from any language | **Tiller**, the proxy | One line changes: the client's base URL. Tiller stops the call itself |
+| Calls an OpenAI-compatible chat completions API (`/v1/chat/completions`) from any language | **Tiller**, the proxy | One line changes: the client's base URL. Tiller stops the call itself |
 | Runs its own loop in JS/TS (Node, Deno, Bun, edge, browser), must not run a proxy, and can compute the three numbers per turn | **Keel**, `@gubernaut/core` | In-process. It decides; the code supplies the numbers and acts on the decision |
 | Rust | **Keel**, `gubernaut-core` | Same, as a library |
 
-When unsure, use Tiller.
+When unsure, use Tiller. First check which API the code calls: Tiller governs only chat completions
+and refuses the Responses API (`client.responses.create`) with a 403. Code on the Responses API needs
+its client moved to chat completions, or Keel.
 
 ## 2. Tiller
 
