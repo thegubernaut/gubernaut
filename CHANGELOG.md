@@ -8,9 +8,10 @@ the next one, never by rewriting a published artifact.
 
 ## [1.0.3] - unreleased, prepared 2026-12-06
 
-**`@gubernaut/core` only.** Fixes the two known faults listed for 1.0.x. The controller, the wasm
-it embeds and every decision on three finite floats in range are unchanged: the parity corpus
-and the soak test pass as before. The Python and Rust packages do not change.
+**`@gubernaut/core` and `gubernaut-sdk`.** Fixes the two known faults listed for 1.0.x in the
+JavaScript controller, and the proxy's help text. The controller, the wasm it embeds and every
+decision on three finite floats in range are unchanged: the parity corpus and the soak test pass
+as before. The Rust crate does not change.
 
 ### Fixed
 
@@ -26,6 +27,10 @@ and the soak test pass as before. The Python and Rust packages do not change.
   resumes the run exactly.
 - `GubernautBoundaryError`'s message no longer throws on a value that cannot be printed, such as a
   `Symbol`.
+- `gubernaut-proxy --help` prints `gubernaut-proxy`, the name that was typed; it printed
+  `gcc-proxy`. `gcc-proxy` and `python -m gcc_proxy` each print their own name. The help says the
+  proxy governs chat completions calls, that `/v1/models` and `/v1/embeddings` pass ungoverned,
+  and that other `/v1` routes are blocked unless `--allow-ungoverned-routes` is set.
 
 ## Repository, 2026-11-28 (no package changes)
 

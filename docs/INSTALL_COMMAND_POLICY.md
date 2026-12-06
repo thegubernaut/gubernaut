@@ -10,7 +10,7 @@
 | Where | Form | Example |
 |---|---|---|
 | Prose, READMEs, quickstarts, the site, any marketing surface | **unpinned** | `pip install gubernaut-sdk` |
-| A version matrix whose job is to record what "current" means | **pinned** | `pip install gubernaut-sdk==1.0.2` |
+| A version matrix whose job is to record what "current" means | **pinned** | `pip install gubernaut-sdk==1.0.3` |
 
 One pinned table per surface, and only where the pin is the point. Everywhere else the
 command carries no version.
