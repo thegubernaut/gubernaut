@@ -14,7 +14,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 
 import { Governor, INITIAL_STATE, GubernautBoundaryError, GubernautError } from "../src/index.ts";
-import type { ControllerState } from "../src/index.ts";
+import type { ControllerState, Telemetry } from "../src/index.ts";
 
 const cast = <T>(v: unknown) => v as T;
 
@@ -126,4 +126,34 @@ test("create(initial) refuses a state that is not four finite numbers", async ()
     }
   }
   assert.deepEqual(got, [], `create() let ${got.length} bad starting states through`);
+});
+
+test("tick() reads each field once, and refuses any value that cannot be printed", async () => {
+  // A getter that answers a number to the first read and something else to the second. The
+  // controller must get the value that was checked, never a second read.
+  const flip = (first: unknown, second: unknown) => {
+    let n = 0;
+    return { get() { n += 1; return n === 1 ? first : second; } };
+  };
+  const plain = await Governor.create();
+  const expected = plain.tick({ intensity: 0.5, valence: 0, repetition: 0 });
+
+  const gov = await Governor.create();
+  const t = { valence: 0, repetition: 0 } as Telemetry;
+  Object.defineProperty(t, "intensity", flip(0.5, "x"));
+  assert.deepEqual(gov.tick(t), expected, "the checked value must be the one ticked");
+
+  const refused = await Governor.create();
+  const before = refused.state;
+  const u = { valence: 0, repetition: 0 } as Telemetry;
+  Object.defineProperty(u, "intensity", flip(null, 0.5));
+  assert.throws(() => refused.tick(u), GubernautBoundaryError);
+  assert.deepEqual(refused.state, before, "a refused tick must not advance state");
+
+  // Values whose conversion to text throws still get the boundary error, not a TypeError.
+  const odd: unknown[] = [Symbol("s"), Object.create(null), { toString() { throw new Error("no"); } }];
+  for (const v of odd) {
+    assert.throws(() => plain.tick({ intensity: v as number, valence: 0, repetition: 0 }),
+      GubernautBoundaryError);
+  }
 });
