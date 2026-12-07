@@ -64,9 +64,9 @@ the sealed register (`astro-site/src/data/facts.json`):
 ```json
 "crates": {
   "name": "gubernaut-core",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "install": "cargo add gubernaut-core",
-  "install_pinned": "cargo add gubernaut-core@1.0.2"
+  "install_pinned": "cargo add gubernaut-core@1.0.3"
 }
 ```
 

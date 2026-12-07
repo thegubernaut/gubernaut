@@ -9,7 +9,7 @@
 # This is deliberately NOT a member of any workspace and is published by hand,
 # after `gubernaut-core` 1.0.1 is on the index. See PUBLISH_1.0.1_SYNC.md.
 name = "gcc-core"
-version = "1.0.1"
+version = "1.0.3"
 edition = "2021"
 description = "DEPRECATED — renamed to `gubernaut-core`. This is a re-export shim; use gubernaut-core instead."
 license = "Apache-2.0"
@@ -36,5 +36,5 @@ crate-type = ["lib"]
 # `version` + `path`: the path lets this build and verify locally before
 # `gubernaut-core` 1.0.1 is on the index; `cargo publish` strips the path and
 # ships the version requirement. Publishing this shim still REQUIRES
-# gubernaut-core 1.0.1 to be live first, or the upload is rejected.
-gubernaut-core = { version = "1.0.1", path = "../rust" }
+# the gubernaut-core version it names to be live first, or the upload is rejected.
+gubernaut-core = { version = "1.0.3", path = "../rust" }

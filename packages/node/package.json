@@ -1,6 +1,6 @@
 {
   "name": "@gubernaut/plugin-gcc",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "ElizaOS plugin, a Gubernaut Tiller client: routes agent LLM calls through the Tiller proxy, a deterministic runtime governor with runaway-loop hard-stop and cost containment.",
   "type": "module",
   "main": "./dist/index.cjs",

@@ -11,7 +11,7 @@ gubernaut-core = "1"
 use gubernaut_core::{Config, ControllerState, HomeostaticLoop, Telemetry};
 ```
 
-This 1.0.1 is a re-export shim with no logic of its own, published so the old name has a
+From 1.0.1 on, this crate is a re-export shim with no logic of its own, published so the old name has a
 forwarding address. `gcc-core` 1.0.0 remains published and is **not yanked**, so anything
 already depending on it keeps building.
 
