@@ -100,8 +100,11 @@ the entire measurement.
 cd packages/python
 export OPENAI_API_KEY=...        # your key, your bill
 python -m gcc_proxy --upstream https://api.openai.com
-# then point your battery at http://localhost:8000/v1 and run both arms
+# then point your own looping client at http://localhost:8000/v1 and run both arms
 ```
+
+The repository does not ship the benchmark's battery, so this runs your own loop, not the
+published one.
 
 The scored inputs, the chart data and the per-cell receipts are in
 [`receipts/telemetry/`](../receipts/telemetry/), so you can compare cell by cell rather

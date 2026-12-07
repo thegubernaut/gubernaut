@@ -1,10 +1,11 @@
 # Receipts
 
 *Gubernaut Research. The measured benchmark outputs, the render-ready chart, and the launch
-copy. Every number here is a script output you can re-run from the source.*
+copy. The per-try files behind the matrix runs were not kept, so those rows are published
+as totals per model; the ablation's per-attempt files are in `engineering/ablation/`.*
 
 > The controller that produced these numbers lives alongside them, in
-> [`../packages/`](../packages/). Every figure below is reproducible from it, and
+> [`../packages/`](../packages/). To run your own loop through it,
 > [`../docs/REPRODUCE.md`](../docs/REPRODUCE.md) is the procedure.
 
 ---

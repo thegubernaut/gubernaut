@@ -105,15 +105,14 @@ reads only the conversation's shape, not the model.
 spanning four model families on the verbatim loop trap. Every configuration lands between
 4.1% and 20.2%](receipts_matrix_chart.svg)
 
-*(Rendered by `render_chart.py` from `receipts_matrix_chart.json` — the only
-figure source, so the picture cannot drift from the scored numbers. OpenRouter
+*(Drawn from `receipts/telemetry/receipts_matrix_chart.json`, the only figure
+source. OpenRouter
 rows are the upstream's own metered `usage.cost`; the Gemini-native row is
 free-tier token deltas, marked †.)*
 
 Where the mechanism is posture actuation rather than hard-stop
 (paraphrase cycling, escalation spirals), we report reaction turns and
-spend descriptively instead of claiming interception — the honest split
-is in the pre-registration.
+spend descriptively instead of claiming interception.
 
 The deciding core is also ported to Rust and verified bit-exact against the
 Python reference (73 value-exact golden steps; wasm32 target builds).
@@ -123,8 +122,10 @@ frontier model families. The single null cell is GPT by Gemini at -0.04,
 reported rather than patched. DOI: 10.5281/zenodo.21303518.
 
 It's a regulation layer — measured and falsifiable, no cognition claims.
-Pre-registration, batteries, per-attempt JSONL, and the scoring script are
-in the repo: every figure above is a script output you can re-run.
+In the repo: the chart's source file, the savings matrix
+(`receipts/telemetry/`) and the ablation's per-attempt files
+(`receipts/engineering/ablation/`). The per-try files behind the matrix runs
+were not kept, so those rows are published as totals per model.
 
 Repo & replay: https://github.com/thegubernaut/gubernaut
 
