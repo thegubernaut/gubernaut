@@ -6,6 +6,32 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Published versions are immutable. A defect in a released version is corrected by shipping
 the next one, never by rewriting a published artifact.
 
+## [1.0.3] - unreleased, prepared 2026-12-06
+
+**`@gubernaut/core` and `gubernaut-sdk`.** Fixes the two known faults listed for 1.0.x in the
+JavaScript controller, and the proxy's help text. The controller, the wasm it embeds and every
+decision on three finite floats in range are unchanged: the parity corpus and the soak test pass
+as before. The Rust crate does not change.
+
+### Fixed
+
+- `tick()` refuses every value that is not a number with `GubernautBoundaryError` and does not
+  advance state. Before, `null`, `""`, `true`, `false`, numeric text, one-element arrays, dates
+  and objects with a numeric `valueOf` were read as numbers in range. `tick()` now refuses exactly
+  what `Governor.accepts()` rejects.
+- `tick()` reads each field once, so a getter or a `Proxy` cannot pass the check with a number and
+  then hand the controller something else.
+- `Governor.create(initial)` throws `GubernautError` unless `initial` holds four finite numbers.
+  Before, it accepted `NaN`, infinities, text, `null`, missing fields and `null` as the whole
+  argument. A state taken from a running governor, including one inside a recovery window, still
+  resumes the run exactly.
+- `GubernautBoundaryError`'s message no longer throws on a value that cannot be printed, such as a
+  `Symbol`.
+- `gubernaut-proxy --help` prints `gubernaut-proxy`, the name that was typed; it printed
+  `gcc-proxy`. `gcc-proxy` and `python -m gcc_proxy` each print their own name. The help says the
+  proxy governs chat completions calls, that `/v1/models` and `/v1/embeddings` pass ungoverned,
+  and that other `/v1` routes are blocked unless `--allow-ungoverned-routes` is set.
+
 ## Repository, 2026-11-28 (no package changes)
 
 ### Added

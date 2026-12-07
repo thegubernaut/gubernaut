@@ -59,10 +59,11 @@ this package deliberately does not: stopping the call itself, so a stopped call 
 
 The design is that the controller takes three finite floats in range and rejects anything
 else rather than clamping it, because silently coercing whatever arrives is exactly how a
-text channel reaches a numeric layer. In 1.0.x `tick()` throws `GubernautBoundaryError` when a
-field is `NaN`, `Infinity`, `undefined`, `{}`, text that JavaScript cannot read as a number,
-such as `"abc"`, or a number outside its range. It does not throw on every value that is not a
-number: see [Known faults in 1.0.x](#known-faults-in-10x).
+text channel reaches a numeric layer. `tick()` throws `GubernautBoundaryError` when a field is
+not a number (such as `null`, `true`, `"0.5"` or `[0.5]`), is `NaN` or infinite, or is a number
+outside its range. Each field is read once, and the value checked is the value ticked. Before
+1.0.3 some values that are not numbers were read as numbers: see
+[Known faults in 1.0.x](#known-faults-in-10x).
 
 ```js
 import { Governor, GubernautBoundaryError } from "@gubernaut/core";
@@ -84,40 +85,23 @@ injection-proof, and there is no jailbreak success-rate figure here because none
 
 ## Known faults in 1.0.x
 
-Two faults, reproduced on the published 1.0.1 and on the 1.0.2 source. A fix is planned for
-1.0.3. Three finite floats in range, ticked from the default state, are not affected: that is
-what the parity corpus below tests.
+Two faults in 1.0.1 and 1.0.2, **both fixed in 1.0.3**. Three finite floats in range, ticked
+from the default state, were never affected: that is what the parity corpus below tests.
 
-**1. `tick()` reads some values that are not numbers as numbers.** When JavaScript converts the
-value to a number in range, `tick()` uses that number and advances state, with no error.
-Examples: `null` and `""` (read as 0), `true` (1), `false` (0), text that JavaScript reads as a
-number, such as `"0.5"` (0.5) or blank text `"  "` (0), `[0.5]` (0.5), `[]` (0), `new Date(0)`
-(0), and an object whose `valueOf` or `toString` returns a number or text that reads as one.
-`Governor.accepts()` returns false for each. The controller still receives only numbers. What
-it does not do is tell you a value was not one: a sensor that reports `null` for a field it
-could not read is read as 0, which the controller treats as calm.
+**1. `tick()` read some values that are not numbers as numbers.** `null` and `""` were read as
+0, `true` as 1, `"0.5"` as 0.5, `[0.5]` as 0.5, and so on, and state advanced with no error. A
+sensor that reported `null` for a field it could not read was read as 0, which the controller
+treats as calm. Since 1.0.3 `tick()` refuses every value that is not a number, exactly as
+`Governor.accepts()` does, and a refused tick does not advance state.
 
-**2. `Governor.create(initial)` does not check `initial`.** It accepts `NaN`, `Infinity`,
-`-Infinity`, a string or `null` in a field, missing fields, and `null` as the whole argument.
-The first tick then runs from a state no valid history produces. In the cases tried, a first
-tick of `{ intensity: 0, valence: 0, repetition: 0 }` returned `INHIBIT` from
-`{ ...INITIAL_STATE, arousal: NaN }` and `REGROUND` from `{}`, where the default state returns
-`DEFAULT`.
+**2. `Governor.create(initial)` did not check `initial`.** It accepted `NaN`, infinities, a
+string or `null` in a field, missing fields, and `null` as the whole argument, and the first
+tick then ran from a state no valid history produces. Since 1.0.3 `create()` throws a
+`GubernautError` unless all four fields are finite numbers. A state taken from a running
+governor, including one inside a recovery window, still resumes the run exactly.
 
-```js
-Governor.accepts({ intensity: null, valence: 0, repetition: 0 });   // false
-gov.tick({ intensity: null, valence: 0, repetition: 0 });           // accepted, read as 0
-```
-
-**Until 1.0.3:**
-
-- Check with `Governor.accepts(t)` and call `tick(t)` only when it returns true. When it
-  returns false, your sensor is wrong: report that and do not tick. If `t` can be `null` or
-  `undefined`, check that first: `accepts` throws a `TypeError` on it.
-- Pass a plain object. `accepts` and `tick` each read the fields, so an object with getters,
-  or a `Proxy`, can pass the first and still be coerced by the second.
-- Do not pass a stored or computed state to `create()`. Call it with no argument and rebuild
-  the state by replaying the turns through `tick()`.
+**On 1.0.1 or 1.0.2:** upgrade. If you cannot, call `tick(t)` only when `Governor.accepts(t)`
+returns true, pass a plain object, and call `create()` with no argument.
 
 The same list is in [`docs/LIMITS.md`](https://github.com/thegubernaut/gubernaut/blob/main/docs/LIMITS.md#known-faults-in-10x).
 

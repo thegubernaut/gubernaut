@@ -24,7 +24,7 @@
  * regulated output. Measured and falsifiable.
  */
 import { loadCore, wasmDigest, SUPPORTED_ABI_VERSION, type CoreExports } from "./wasm.ts";
-import { GubernautBoundaryError } from "./errors.ts";
+import { GubernautBoundaryError, GubernautError } from "./errors.ts";
 
 /** What the controller does with the turn it just saw. */
 export type Posture = "DEFAULT" | "INHIBIT" | "REGROUND";
@@ -90,7 +90,14 @@ export class Governor {
    * this size. After this resolves, every `tick()` is synchronous.
    */
   static async create(initial: ControllerState = INITIAL_STATE): Promise<Governor> {
-    return new Governor(await loadCore(), initial);
+    const state = readState(initial);
+    if (state === null) {
+      throw new GubernautError(
+        "start state rejected: equilibrium, arousal, perseveration and recovery " +
+        "must each be a finite number",
+      );
+    }
+    return new Governor(await loadCore(), state);
   }
 
   /** The current controller state. A copy, so callers cannot mutate ours. */
@@ -106,22 +113,28 @@ export class Governor {
   /**
    * Run one governed turn.
    *
-   * Throws {@link GubernautBoundaryError} when a field is `NaN`, `Infinity`,
-   * `undefined`, `{}`, text that JavaScript cannot read as a number, or a
+   * Throws {@link GubernautBoundaryError} when a field is not a number (such
+   * as `null`, `true`, `"0.5"` or `[0.5]`), is `NaN` or infinite, or is a
    * number outside its range. Out-of-range input is rejected rather than
-   * clamped.
-   *
-   * Known fault in 1.0.x: some values that are not numbers, such as `null`,
-   * `true` and `"0.5"`, are read as numbers instead of refused. Check
-   * {@link Governor.accepts} first.
+   * clamped, and a rejected tick does not advance state.
    */
   tick(t: Telemetry): Decision {
+    // The wasm boundary converts its arguments with ToNumber, which reads null,
+    // booleans, numeric text and one-element arrays as numbers. Refuse anything
+    // that is not already a number before it gets there (fixed in 1.0.3).
+    // Each field is read once, so a getter or a Proxy cannot pass the check
+    // with a number and then hand the controller something else.
+    const read = { intensity: t.intensity, valence: t.valence, repetition: t.repetition };
+    if (typeof read.intensity !== "number" || typeof read.valence !== "number"
+      || typeof read.repetition !== "number") {
+      throw new GubernautBoundaryError(read);
+    }
     const s = this.#state;
     const code = this.#core.gcc_tick(
-      t.intensity, t.valence, t.repetition,
+      read.intensity, read.valence, read.repetition,
       s.equilibrium, s.arousal, s.perseveration, s.recovery,
     );
-    if (code === BOUNDARY_REJECT) throw new GubernautBoundaryError(t);
+    if (code === BOUNDARY_REJECT) throw new GubernautBoundaryError(read);
 
     const posture = POSTURES[code];
     if (posture === undefined) {
@@ -148,9 +161,8 @@ export class Governor {
    * Whether this telemetry is three finite numbers in range, without advancing
    * state. Useful for validating a sensor's output before wiring it in.
    *
-   * In 1.0.x `tick()` also accepts some values that are not numbers, and this
-   * returns false for them: call `tick()` only when this returns true. Throws
-   * a `TypeError` if `t` is `null` or `undefined`.
+   * `tick()` refuses exactly what this rejects. Throws a `TypeError` if `t`
+   * is `null` or `undefined`.
    */
   static accepts(t: Telemetry): boolean {
     const fin = (x: number) => Number.isFinite(x);
@@ -159,6 +171,24 @@ export class Governor {
       && t.valence >= -1 && t.valence <= 1
       && t.repetition >= 0 && t.repetition <= 1;
   }
+}
+
+const STATE_KEYS = ["equilibrium", "arousal", "perseveration", "recovery"] as const;
+
+/**
+ * A plain copy of `s` if it holds the four state fields, each a finite number;
+ * otherwise null. Each field is read once, and the copy is what gets used.
+ */
+function readState(s: unknown): ControllerState | null {
+  if (typeof s !== "object" || s === null) return null;
+  const o = s as Record<string, unknown>;
+  const copy: Record<string, number> = {};
+  for (const k of STATE_KEYS) {
+    const v = o[k];
+    if (typeof v !== "number" || !Number.isFinite(v)) return null;
+    copy[k] = v;
+  }
+  return copy as unknown as ControllerState;
 }
 
 export { GubernautError, GubernautWasmError, GubernautBoundaryError } from "./errors.ts";

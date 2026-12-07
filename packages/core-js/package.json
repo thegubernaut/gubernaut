@@ -1,6 +1,6 @@
 {
   "name": "@gubernaut/core",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Gubernaut Keel for JavaScript: the controller in-process. A deterministic runtime governor for LLM agents that reads three bounded numbers and no tokens and decides when a runaway loop must stop; your code acts on the decision. Embedded wasm, no dependencies, runs in Node, Deno, Bun, workerd and the browser.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -26,7 +26,7 @@
   "sideEffects": false,
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "test": "node --test test/parity.test.ts test/soak.test.ts",
+    "test": "node --test test/parity.test.ts test/soak.test.ts test/boundary.test.ts",
     "embed": "node tools/embed_wasm.mjs",
     "build": "tsup",
     "prepack": "npm run build"

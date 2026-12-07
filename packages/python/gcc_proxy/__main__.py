@@ -1,24 +1,39 @@
-"""CLI entry point: `python -m gcc_proxy` or the `gcc-proxy` script.
+"""CLI entry point: the `gubernaut-proxy` script, the older `gcc-proxy`, or `python -m gcc_proxy`.
 
-    gcc-proxy --port 8000 --upstream https://api.openai.com
+    gubernaut-proxy --port 8000 --upstream https://api.openai.com
 
-Then point any OpenAI-compatible client at http://localhost:8000/v1.
+Then point a client that calls the chat completions route at http://localhost:8000/v1.
 """
 
 from __future__ import annotations
 
 import argparse
 import dataclasses
+import os
+import sys
 
 import uvicorn
 
 from gcc_proxy.config import GCCConfig
 from gcc_proxy.proxy import create_app
 
+_SCRIPT_NAMES = ("gubernaut-proxy", "gcc-proxy")
+
+
+def _prog() -> str:
+    """The name the user typed: one of the two scripts, else `python -m gcc_proxy`."""
+    name = os.path.basename(sys.argv[0]) if sys.argv else ""
+    return name if name in _SCRIPT_NAMES else "python -m gcc_proxy"
+
 
 def main() -> None:
-    parser = argparse.ArgumentParser(prog="gcc-proxy",
-                                     description="Gubernaut Cognitive Controller — local drop-in proxy")
+    parser = argparse.ArgumentParser(
+        prog=_prog(),
+        description="Gubernaut Tiller: a local proxy that governs chat completions calls "
+                    "(POST /v1/chat/completions). /v1/models and /v1/embeddings pass "
+                    "ungoverned; other /v1 routes are blocked unless "
+                    "--allow-ungoverned-routes is set.",
+    )
     parser.add_argument("--host", default=None, help="bind host (default 127.0.0.1)")
     parser.add_argument("--port", type=int, default=None, help="bind port (default 8000)")
     parser.add_argument("--upstream", default=None,
