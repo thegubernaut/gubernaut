@@ -39,7 +39,7 @@ For JavaScript and TypeScript, the same wasm ships as
 
 A deterministic runtime governor for LLM agents. The controller reads three bounded numbers
 (intensity, valence, repetition) and no tokens, then holds a posture: `DEFAULT`,
-`INHIBIT`, or `REGROUND`. On a saturating loop it hard-stops locally, before the spend.
+`INHIBIT`, or `REGROUND`. It decides; the proxy, or your own code, does the stopping.
 
 Full product: [github.com/thegubernaut/gubernaut](https://github.com/thegubernaut/gubernaut) ·
 [gubernaut.com](https://gubernaut.com)

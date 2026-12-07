@@ -11,7 +11,7 @@ The whole design rests on one boundary. **Only three numbers cross it.**
                          │
                          ▼
  ┌───────────────────────────────────────────────────┐
- │  the proxy (OpenAI-compatible, localhost:8000)    │
+ │  the proxy (chat completions, localhost:8000)     │
  │                                                   │
  │   ┌───────────┐    {intensity,      ┌──────────┐  │
  │   │    IGL    │───  valence,    ───▶│   HRL    │  │

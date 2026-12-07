@@ -1,6 +1,6 @@
 # Gubernaut
 
-> Gubernaut stops an LLM agent stuck in a loop before the next call is billed. Tiller (PyPI `gubernaut-sdk`) is a local proxy for the OpenAI chat completions API: change the client's base URL to http://localhost:8000/v1 and a looping call is stopped locally at zero upstream cost. It governs `/v1/chat/completions` only; the Responses API is refused with a 403, not forwarded. Keel (npm `@gubernaut/core`, crates.io `gubernaut-core`) is the same deterministic controller in-process. Apache-2.0, self-hosted, reports nothing home.
+> Gubernaut stops an LLM agent that sends the same request again word for word, at the fourth try; tries 1 to 3 are sent and billed. Tiller (PyPI `gubernaut-sdk`) is a local proxy for the OpenAI chat completions route: change the client's base URL to http://localhost:8000/v1 and the stopped call is answered locally, at zero upstream cost. It governs `/v1/chat/completions` only; the Responses API is refused with a 403, not forwarded. Keel (npm `@gubernaut/core`, crates.io `gubernaut-core`) is the same deterministic controller in-process. Apache-2.0, self-hosted, reports nothing home.
 
 On a verbatim loop the stop lands at turn 4; turns 1 to 3 are sent and billed. A stopped call returns a normal chat completion whose reply starts with `[GCC]`, with zero usage and the header `x-gcc-hard-stop: true`. The controller reads three numbers per turn (intensity, valence, repetition), never text. It is not a content filter and not injection-proof.
 

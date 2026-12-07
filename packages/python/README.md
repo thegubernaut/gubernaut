@@ -1,14 +1,16 @@
 # gubernaut-sdk
 
 **This package is Gubernaut Tiller, the proxy.** It runs as its own process, your agent's
-model calls pass through it, and it stops a looping call itself, before the request is sent.
-Any client that speaks the OpenAI wire format can point at it, from any language. It installs
+model calls pass through it, and when an agent sends the same request again word for word it
+stops the call itself at the fourth try, before that request is sent; tries 1 to 3 are sent and
+billed. Any client that calls the chat completions route (`/v1/chat/completions`) can point at
+it, from any language; the Responses API gets a 403. It installs
 as `gubernaut-sdk`, unchanged. The same controller also runs inside your own program as
 **Gubernaut Keel** (`@gubernaut/core`, `gubernaut-core`), where your code acts on its
 decision instead. More: [gubernaut.com/tiller](https://gubernaut.com/tiller).
 
-**A deterministic runtime governor for LLM agents**, packaged as an OpenAI-compatible local
-proxy. It hard-stops runaway agent loops before they reach your API bill.
+**A deterministic runtime governor for LLM agents**, packaged as a local proxy for the OpenAI
+chat completions route. Tries 4 onward of a verbatim loop never reach your API bill.
 
 Start the governor, then change one line in your code:
 

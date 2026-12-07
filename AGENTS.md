@@ -5,12 +5,13 @@ says the same at more length.
 
 ## What this is
 
-Gubernaut stops an LLM agent stuck in a loop before the next call is billed. One deterministic
+Gubernaut stops an LLM agent that sends the same request again word for word, at the fourth try
+(tries 1 to 3 are sent and billed). One deterministic
 controller reads three numbers per turn (intensity, valence, repetition) and returns a posture
 (`DEFAULT`, `INHIBIT`, `REGROUND`). It ships as two products:
 
-- **Tiller** (`packages/python`, PyPI `gubernaut-sdk`): a proxy for the OpenAI chat completions API that
-  hard-stops a looping call. The reference implementation.
+- **Tiller** (`packages/python`, PyPI `gubernaut-sdk`): a proxy for the OpenAI chat completions route only
+  (the Responses API gets a 403) that stops the call itself. The reference implementation.
 - **Keel** (`packages/rust` → `gubernaut-core`, compiled to wasm for `packages/core-js` →
   `@gubernaut/core`): the same controller in-process.
 

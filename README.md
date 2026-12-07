@@ -9,7 +9,7 @@
 
 <p align="center">
   <b>Your agent stopped making progress. The bill did not.</b><br>
-  A governor for AI agents. Gubernaut spots an agent stuck in a loop and stops the next call before it is sent.
+  A governor for AI agents. When an agent sends the same request again word for word, Gubernaut Tiller stops it at the fourth try, before that call is sent. Tries 1 to 3 are still sent and billed.
 </p>
 
 <p align="center">
@@ -20,7 +20,7 @@
 </p>
 
 <p align="center">
-  <img src=".github/assets/stop-demo.gif" width="820" alt="A terminal runs the demo. With nothing watching, 25 tries of the same request are all billed. With Gubernaut, 3 are billed and the 4th is stopped; tries 4 to 25 never reach the model.">
+  <img src=".github/assets/stop-demo.gif" width="820" alt="A terminal runs the no-key demo against a stand-in model. With nothing watching, all 25 tries of the same request reach the model. Through Tiller, 3 reach it and the 4th is stopped; tries 4 to 25 never reach the model.">
 </p>
 
 <p align="center">
@@ -79,7 +79,7 @@ costs nothing, with a reply starting `[GCC]` and the header `x-gcc-hard-stop: tr
 
 | Product | How it runs | Install |
 | --- | --- | --- |
-| **Gubernaut Tiller** | A local proxy for the OpenAI chat completions API. It stops a looping call itself | `pip install gubernaut-sdk` |
+| **Gubernaut Tiller** | A local proxy for the OpenAI chat completions route only. It stops a request repeated word for word at its fourth try, itself | `pip install gubernaut-sdk` |
 | **Gubernaut Keel** | A library inside your program. It decides, and your code does the stopping. No proxy, no network hop | `npm install @gubernaut/core` · `cargo add gubernaut-core` |
 | ElizaOS plugin | A client of Tiller. It does nothing without the proxy running | `npm install @gubernaut/plugin-gcc` |
 

@@ -8,7 +8,7 @@ a separate process that stops the call itself, that is **Gubernaut Tiller**
 
 **The Gubernaut controller, in-process, for JavaScript.** A deterministic runtime governor
 for LLM agents: it reads three bounded numbers per turn, no tokens, and tells you whether
-the agent is fine, escalating, or stuck in a loop you should stop paying for.
+the agent is fine, escalating, or repeating itself in a loop your code should stop.
 
 ```bash
 npm install @gubernaut/core
@@ -41,9 +41,9 @@ Use `@gubernaut/core` when your runtime already owns its transport and you only 
 yourself. You supply the telemetry, you act on the posture.
 
 Use the **proxy** instead if you want the batteries-included path. `gubernaut-sdk` (Python)
-puts an OpenAI-compatible proxy in front of your model, derives the telemetry itself, and
-governs any client with one changed `base_url`. It also does the part this package
-deliberately does not: hard-stopping the upstream call so the tokens are never spent.
+puts a proxy for the OpenAI chat completions route in front of your model, derives the telemetry
+itself, and governs a chat completions client with one changed `base_url`. It also does the part
+this package deliberately does not: stopping the call itself, so a stopped call spends no tokens.
 
 **This package decides. It does not intercept.** Acting on `REGROUND` is your code's job.
 

@@ -17,7 +17,7 @@ Use this when you want the **decision without the proxy**: no network, no HTTP h
 Python. Embedding in an edge worker, a gateway, or an agent runtime that already has its
 own transport.
 
-The full product, including the OpenAI-compatible proxy, is
+The full product, including Tiller, the proxy for the OpenAI chat completions route, is
 [gubernaut](https://github.com/thegubernaut/gubernaut). For JavaScript and TypeScript,
 this same wasm is packaged as [`@gubernaut/core`](https://www.npmjs.com/package/@gubernaut/core).
 

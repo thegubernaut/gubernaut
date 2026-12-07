@@ -5,7 +5,7 @@
     "email": "contact@gubernaut.com"
   },
   "metadata": {
-    "description": "Stop an LLM agent stuck in a loop before the next call is billed."
+    "description": "Stop an LLM agent that sends the same request word for word, at the fourth try."
   },
   "plugins": [
     {
