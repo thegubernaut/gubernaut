@@ -87,11 +87,10 @@ costs nothing, with a reply starting `[GCC]` and the header `x-gcc-hard-stop: tr
 
 ```mermaid
 flowchart LR
-  A["Your agent<br/>any chat completions client"] -->|"request"| P["Gubernaut Tiller<br/>127.0.0.1:8000"]
-  P -->|"three numbers:<br/>intensity, valence, repetition"| C["Controller<br/>deterministic, reads no text"]
-  C -->|"posture"| P
-  P -->|"DEFAULT or INHIBIT:<br/>the call goes upstream"| U["Your model"]
-  P -. "REGROUND, persisting:<br/>stopped here, zero upstream tokens" .-> A
+  A["Your agent<br/>any chat completions client"] --> P["Gubernaut Tiller<br/>127.0.0.1:8000<br/>works out three numbers:<br/>intensity, valence, repetition"]
+  P --> C["Controller<br/>deterministic, reads no text"]
+  C --> G["DEFAULT or INHIBIT<br/>the call goes on to your model"]
+  C --> S["REGROUND, persisting<br/>stopped here, zero upstream tokens"]
 ```
 
 Each turn, the controller reads three bounded numbers and nothing else, and holds one of three
