@@ -9,8 +9,9 @@ name: publish
 # `release` environment until the maintainer approves it. Nothing here yanks, unpublishes or
 # overwrites: a version a registry already holds is skipped, so a failed run can simply be rerun.
 #
-# Order: crates.io first, because a crate can never be deleted; then npm; then PyPI. The five
-# packages share one version, so the first failure stops the rest rather than leave them apart.
+# Order: crates.io first, because a crate can never be deleted; then PyPI; then npm. The five
+# packages share one version, so the first failure stops the rest; a rerun skips what is already
+# published and carries on from the failure.
 
 on:
   workflow_dispatch:
@@ -94,6 +95,27 @@ jobs:
             cargo publish
           fi
 
+      # ---- PyPI ------------------------------------------------------------------------------
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: build gubernaut-sdk
+        id: py
+        run: |
+          if curl -sf "https://pypi.org/pypi/gubernaut-sdk/$VERSION/json" > /dev/null; then
+            echo "gubernaut-sdk $VERSION is already on PyPI; skipped"
+            echo "upload=false" >> "$GITHUB_OUTPUT"
+          else
+            python -m pip install --quiet build twine
+            python -m build packages/python
+            python -m twine check --strict packages/python/dist/*
+            echo "upload=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.py.outputs.upload == 'true'
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: packages/python/dist/
+
       # ---- npm (trusted publishing needs npm 11.5.1 or later; it also writes provenance) -----
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -115,24 +137,3 @@ jobs:
           else
             npm ci && npm publish --access public
           fi
-
-      # ---- PyPI ------------------------------------------------------------------------------
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
-      - name: build gubernaut-sdk
-        id: py
-        run: |
-          if curl -sf "https://pypi.org/pypi/gubernaut-sdk/$VERSION/json" > /dev/null; then
-            echo "gubernaut-sdk $VERSION is already on PyPI; skipped"
-            echo "upload=false" >> "$GITHUB_OUTPUT"
-          else
-            python -m pip install --quiet build twine
-            python -m build packages/python
-            python -m twine check --strict packages/python/dist/*
-            echo "upload=true" >> "$GITHUB_OUTPUT"
-          fi
-      - if: steps.py.outputs.upload == 'true'
-        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
-        with:
-          packages-dir: packages/python/dist/
