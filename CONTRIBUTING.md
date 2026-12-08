@@ -117,7 +117,7 @@ Commit messages: a short imperative subject, a body if the reasoning is not obvi
 
 The maintainer releases all five packages together from one tag, through a workflow that holds no
 registry token and waits for the maintainer's approval before it uploads anything:
-[docs/releases/README.md](docs/releases/README.md).
+[docs/releases/README.md](https://github.com/thegubernaut/gubernaut/blob/main/docs/releases/README.md).
 
 ## Code of conduct
 
