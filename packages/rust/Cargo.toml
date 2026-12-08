@@ -8,15 +8,16 @@
 # The controller itself did not change. The compiled wasm is byte-identical
 # across the rename — see CHANGELOG 1.0.1-sync.
 name = "gubernaut-core"
-version = "1.0.3"
+version = "1.0.4"
 edition = "2021"
-description = "Gubernaut Keel for Rust: the deterministic runtime governor for LLM agents, in-process. The meta-level controller (HRL), with golden-trace parity to the Python reference. Compiles to wasm."
+description = "Gubernaut Keel for Rust: the decision that stops a looping LLM agent, in-process. Reads three numbers a turn, never the text, and returns DEFAULT, INHIBIT or REGROUND. Bit-exact with the Python reference; compiles to wasm."
 license = "Apache-2.0"
 readme = "README.md"
-keywords = ["llm", "agents", "governance", "wasm", "deterministic"]
+keywords = ["llm", "ai-agents", "agent-loop", "wasm", "deterministic"]
 categories = ["wasm", "algorithms", "science"]
 repository = "https://github.com/thegubernaut/gubernaut"
 homepage = "https://gubernaut.com/keel"
+documentation = "https://docs.rs/gubernaut-core"
 
 [package.metadata.gubernaut]
 # Concept (all-versions) DOI — canonical citation target for the packages.

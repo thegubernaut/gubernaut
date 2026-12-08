@@ -14,8 +14,9 @@ x-gcc-posture: DEFAULT | INHIBIT | REGROUND
 
 ## `DEFAULT`
 
-Benign traffic passes through untouched. The request body is unchanged, no directive is
-appended, and the temperature you sent is the temperature that goes upstream.
+Benign traffic passes through with nothing added. No directive is appended, and a temperature
+you sent goes upstream as sent, unless it is above 1.0, which is lowered to 1.0. No temperature is
+added if you sent none.
 
 The governor is monitoring and disengaged. **This is the posture almost all of your traffic
 should be in**, and if it is not, that is the finding.

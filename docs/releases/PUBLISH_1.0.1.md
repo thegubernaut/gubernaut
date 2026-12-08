@@ -1,4 +1,4 @@
-# 1.0.1 — published and verified
+# 1.0.1: published and verified
 
 **Status: DONE.** `gubernaut-sdk 1.0.1` is live on PyPI as of 2026-08-03 and was verified
 end to end from the real index. This file is the record of how, kept because the next

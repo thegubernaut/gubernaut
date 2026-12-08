@@ -1,7 +1,7 @@
 {
   "name": "@gubernaut/core",
-  "version": "1.0.3",
-  "description": "Gubernaut Keel for JavaScript: the controller in-process. A deterministic runtime governor for LLM agents that reads three bounded numbers and no tokens and decides when a runaway loop must stop; your code acts on the decision. Embedded wasm, no dependencies, runs in Node, Deno, Bun, workerd and the browser.",
+  "version": "1.0.4",
+  "description": "Gubernaut Keel for JavaScript and TypeScript: the decision that stops a looping LLM agent, inside your own program. Reads three numbers a turn, never the text, and your code does the stopping. Deterministic, embedded wasm, no dependencies; Node, Deno, Bun, workerd and the browser.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -33,17 +33,16 @@
   },
   "keywords": [
     "llm",
-    "agents",
-    "governance",
-    "guardrails",
+    "ai-agents",
     "agent-loop",
+    "runaway-loop",
     "cost-control",
     "deterministic",
     "wasm",
     "edge",
+    "cloudflare-workers",
     "gubernaut",
-    "keel",
-    "gubernaut-keel"
+    "keel"
   ],
   "author": "Gubernaut Research",
   "license": "Apache-2.0",

@@ -35,6 +35,9 @@ def found_versions(root: Path):
 
     t = read("packages/python/pyproject.toml")
     out.append(("packages/python/pyproject.toml [project]", t and toml_version(t, "project")))
+    t = read("packages/python/gcc_proxy/__init__.py")
+    m = t and re.search(r'^__version__\s*=\s*"([^"]+)"', t, re.M)
+    out.append(("packages/python/gcc_proxy/__init__.py __version__", m and m.group(1)))
 
     for pkg in ("core-js", "node"):
         t = read(f"packages/{pkg}/package.json")

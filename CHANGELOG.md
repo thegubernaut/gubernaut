@@ -6,6 +6,54 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Published versions are immutable. A defect in a released version is corrected by shipping
 the next one, never by rewriting a published artifact.
 
+## [1.0.4] - 2026-12-08
+
+**The package pages, rewritten.** No code changes: the controller, the wasm it embeds, the proxy
+and every decision are the same as 1.0.3, and the same tests pass. A registry shows the README and
+the metadata a version was published with, so new pages need a new version.
+
+### Changed
+
+- The README of each of the five packages, which is the page PyPI, npm and crates.io show, now
+  opens with what the package does and how to start it, then what it decides, what it does not
+  cover, and how to check it yourself. Each ends with the same table of the four packages, so a
+  reader on any registry can find the other three.
+- New summaries and keywords on all five. `gubernaut-sdk` gains classifiers and links to the docs,
+  the changelog and the paper; both crates link to docs.rs.
+- The crate documentation docs.rs shows for `gubernaut-core` now opens like its README, with the
+  same example, which `cargo test` now compiles and runs. Only comments changed: the wasm build
+  is byte-identical, sha256 `834015d7…`.
+- The four `PUBLISH_*.md` runbooks moved from the repository root to `docs/releases/`, beside a
+  new `docs/releases/README.md` that says how a release is made now.
+- All five packages move to 1.0.4 together, as they moved to 1.0.3.
+
+### Fixed
+
+Statements on the earlier package pages that the code does not bear out. The code did not change.
+
+- **`@gubernaut/plugin-gcc`: the registration example was wrong.** It put the plugin object in a
+  `Character`'s `plugins`, which in ElizaOS 1.x takes plugin names. The example now passes it to
+  the `ProjectAgent`.
+- **`@gubernaut/plugin-gcc`: the stop does not fire through stock ElizaOS calls.** ElizaOS 1.x
+  hands a model call one composed `prompt`, which the plugin sends as one user message, and Tiller
+  keeps no session, so it has no earlier turn to compare. The stop fires when the handler receives
+  `messages` with the history, as in the devnet record. The page now says so up front, and
+  `docs/LIMITS.md` gains a section on what keeping no session means for every client.
+- **`gubernaut-sdk` and `docs/POSTURES.md`: `DEFAULT` was described as sending the call
+  unchanged.** A temperature above 1.0 is lowered to 1.0. The page also now says that on a streamed
+  call the stop comes back as one JSON completion, not a stream.
+- **`@gubernaut/core`: two overstatements.** The package was said to check the wasm hash on load;
+  it checks the length, the exports and the ABI version. It was said to run unchanged in Deno, Bun
+  and the browser; it is tested in Node and Cloudflare workerd, and built to load in the others.
+
+### Added
+
+- `.github/workflows/publish.yml` publishes a version tag to crates.io, PyPI and npm with no
+  stored credential: each registry trusts the workflow through OpenID Connect. It runs only by
+  hand, and its upload job waits for the maintainer's approval. 1.0.3 was its first release.
+- `tools/release_check.py` checks that every place a version is written agrees with the tag
+  before anything is uploaded, and shows itself catching a planted mismatch.
+
 ## [1.0.3] - 2026-12-08
 
 **All five packages move to 1.0.3 together**, so every install option names the same version:
@@ -107,7 +155,7 @@ they run. `gcc-core` stays at 1.0.1: its deprecation notice already points to
 
 **The controller did not change.** No crate source was touched. The wasm drift check could
 not be run on the machine that prepared this release (no `wasm32` target there), so it is
-left to CI, and a green CI run is a precondition in `PUBLISH_1.0.2.md`. The expectation is
+left to CI, and a green CI run is a precondition in `docs/releases/PUBLISH_1.0.2.md`. The expectation is
 that the bytes stay identical: the crate reads no version at compile time, and the 1.0.1
 rename changed the crate's name, which feeds the compiler the same way a version does, and
 left the wasm byte-identical.

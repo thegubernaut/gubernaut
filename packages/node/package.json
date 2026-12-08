@@ -1,7 +1,7 @@
 {
   "name": "@gubernaut/plugin-gcc",
-  "version": "1.0.3",
-  "description": "ElizaOS plugin, a Gubernaut Tiller client: routes agent LLM calls through the Tiller proxy, a deterministic runtime governor with runaway-loop hard-stop and cost containment.",
+  "version": "1.0.4",
+  "description": "ElizaOS plugin for Gubernaut Tiller: sends an agent's text model calls only to the local Tiller proxy, failing closed if it is down. The stop at the fourth try needs the conversation in messages, which stock ElizaOS 1.x does not pass.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -31,14 +31,15 @@
   },
   "keywords": [
     "elizaos",
+    "elizaos-plugin",
     "plugin",
-    "gubernaut",
-    "gcc",
-    "governance",
     "ai-agents",
+    "agent-loop",
+    "runaway-loop",
+    "cost-control",
     "web3",
-    "tiller",
-    "gubernaut-tiller"
+    "gubernaut",
+    "tiller"
   ],
   "author": "Gubernaut Research",
   "license": "Apache-2.0",

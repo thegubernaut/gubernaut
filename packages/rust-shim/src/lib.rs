@@ -6,7 +6,7 @@
 //!
 //! ```toml
 //! [dependencies]
-//! gubernaut-core = "1.0.3"
+//! gubernaut-core = "1.0.4"
 //! ```
 //!
 //! ```rust
@@ -24,7 +24,7 @@
 //! `gcc_last_*` getters to wasm through `#[no_mangle]`. **Those cannot be forwarded.**
 //! `pub use` re-exports Rust paths; `#[no_mangle]` exports are linker symbols compiled into
 //! the defining crate's own binary. A `cdylib` here would produce an empty wasm module with
-//! none of them, which is worse than offering nothing — so this crate is `lib`-only.
+//! none of them, which is worse than offering nothing, so this crate is `lib`-only.
 //!
 //! **If you consume the wasm, depend on `gubernaut-core` directly.** The ABI symbol names
 //! are unchanged there; only the crate name moved.

@@ -4,13 +4,24 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gubernaut-sdk"
-version = "1.0.3"
-description = "Gubernaut Tiller, the proxy: a deterministic runtime governor for LLM agents. A local proxy for the OpenAI chat completions route (gcc_proxy) that stops a request repeated word for word at its fourth try, plus a one-call SDK facade (gubernaut_sdk) with framework config helpers."
-keywords = ["llm", "agents", "governance", "guardrails", "proxy", "agent-loop", "cost-control", "gubernaut", "gubernaut-tiller"]
+version = "1.0.4"
+description = "Gubernaut Tiller: a local proxy for the OpenAI chat completions route that stops an LLM agent sending the same request word for word, at the fourth try, before it is sent. Deterministic, self-hosted."
+keywords = ["llm", "ai-agents", "agent-loop", "runaway-loop", "openai", "proxy", "cost-control", "deterministic", "gubernaut", "tiller"]
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
 authors = [{ name = "Gubernaut Research" }]
+classifiers = [
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Framework :: FastAPI",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
 dependencies = [
     "fastapi>=0.110",
     "uvicorn>=0.29",
@@ -19,8 +30,11 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://gubernaut.com/tiller"
+Documentation = "https://github.com/thegubernaut/gubernaut/tree/main/docs"
 Repository = "https://github.com/thegubernaut/gubernaut"
+Changelog = "https://github.com/thegubernaut/gubernaut/blob/main/CHANGELOG.md"
 Issues = "https://github.com/thegubernaut/gubernaut/issues"
+Paper = "https://arxiv.org/abs/2607.24339"
 Citation = "https://doi.org/10.5281/zenodo.21303518"
 
 [project.optional-dependencies]

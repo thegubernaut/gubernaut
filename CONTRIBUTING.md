@@ -113,6 +113,12 @@ the sensor's recall gap and the inconclusive soak phase all sit there. State the
 
 Commit messages: a short imperative subject, a body if the reasoning is not obvious.
 
+## Releases
+
+The maintainer releases all five packages together from one tag, through a workflow that holds no
+registry token and waits for the maintainer's approval before it uploads anything:
+[docs/releases/README.md](docs/releases/README.md).
+
 ## Code of conduct
 
 By participating you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).

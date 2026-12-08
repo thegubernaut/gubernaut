@@ -1,131 +1,128 @@
-# @gubernaut/plugin-gcc
+# Gubernaut for ElizaOS
 
-An **ElizaOS plugin** that routes an agent's LLM calls through the **Gubernaut Cognitive
-Controller** local proxy, which is **Gubernaut Tiller** (`gubernaut-sdk`). This plugin is a
-Tiller client: it does nothing without the proxy running. More:
-[gubernaut.com/tiller](https://gubernaut.com/tiller). Registering it makes every
-`runtime.useModel(ModelType.TEXT_LARGE | TEXT_SMALL, ...)` call flow through the governor,
-which adds:
+**An ElizaOS plugin that sends your agent's text model calls through Gubernaut Tiller.**
 
-- **Deterministic homeostatic governance.** A token-free meta level reading
-  `{intensity, valence, repetition}`, holding postures DEFAULT, INHIBIT and REGROUND.
-- **Runaway-loop hard stop.** A saturating agent is cut off at **zero upstream cost**
-  before it can drain the wallet.
-- **Cost containment.** The proxy is the single choke point for spend.
-
-A hard stop surfaces to the agent as an explicit **governed refusal** string. Never a
-silent drop, and never a relayed upstream continuation.
-
-```bash
-npm install @gubernaut/plugin-gcc
-```
-
-Full project and receipts:
-[github.com/thegubernaut/gubernaut](https://github.com/thegubernaut/gubernaut)
-
-## Why a plugin, for Web3 protocol reviewers
-
-Autonomous on-chain agents fail expensively by **looping**: retrying a reverting
-transaction, re-calling a failing tool, spiralling under adversarial input, each retry a
-paid inference call. This plugin puts the validated governor in front of the model layer
-with **no change to agent code**. Set two environment variables, add the plugin, and every
-model call is governed.
-
-**It has been run against a chain.** On a local ephemeral EVM devnet (ganache, chain id
-31337, not a public testnet) against a contract that reverts out-of-gas on every call, the
-governed agent submitted **3 reverting transactions and was severed at turn 4**, while the
-ungoverned agent submitted **8**. The governed account's remaining balance was strictly
-greater, the Node host survived and exited 0, and every transaction has a real hash and
-gas receipt.
-
-The full record, including tx hashes and the sever bracket, is in
-[`receipts/onchain/`](https://github.com/thegubernaut/gubernaut/tree/main/receipts/onchain).
-**The percentage saved is a per-run artifact** of EIP-1559 base-fee decay on a local
-devnet, so the transaction counts and the balance comparison are the claim, not a savings
-percentage.
-
-## Install
+Tiller is a local proxy for the OpenAI chat completions route. When an agent sends the same
+request again word for word, each retry carries the conversation, and Tiller stops the fourth try
+before it is sent. Tries 1 to 3 are still sent and billed. This plugin is a Tiller client:
+register it, and every `runtime.useModel(ModelType.TEXT_LARGE | TEXT_SMALL, ...)` call goes to the
+proxy and nowhere else. It does nothing without the proxy running. Apache-2.0.
 
 ```bash
 npm install @gubernaut/plugin-gcc @elizaos/core
 
-# and run the governor alongside your agent:
+# and, next to your agent, the proxy itself:
 pip install gubernaut-sdk
-gcc-proxy --port 8000 --upstream https://api.openai.com
+gubernaut-proxy --upstream https://api.openai.com     # listens on 127.0.0.1:8000
 ```
 
-## Configure
-
-Through environment variables or the ElizaOS character `settings`.
-
-| Setting | Required | Default | Meaning |
-| --- | --- | --- | --- |
-| `GCC_PROXY_URL` | no | `http://127.0.0.1:8000/v1` | OpenAI-compatible proxy base |
-| `GCC_UPSTREAM_API_KEY` | **yes** | | the upstream key the proxy forwards |
-| `GCC_MODEL_LARGE` | no | `gpt-4o-mini` | upstream model id for `TEXT_LARGE` |
-| `GCC_MODEL_SMALL` | no | `gpt-4o-mini` | upstream model id for `TEXT_SMALL` |
-| `GCC_MAX_TOKENS` | no | `1024` | default completion cap |
-| `GCC_REFUSAL_TEXT` | no | built-in | text returned on a governed hard stop |
-
-## Use
-
 ```ts
-import { gccPlugin } from "@gubernaut/plugin-gcc";
+import type { Character, ProjectAgent } from "@elizaos/core";
+import { gubernautPlugin } from "@gubernaut/plugin-gcc";
 
-export const character = {
+const character: Character = {
   name: "MyGovernedAgent",
-  plugins: [gccPlugin],
-  // ...
+  bio: "An agent whose model calls go through Tiller.",
+};
+
+export const projectAgent: ProjectAgent = {
+  character,
+  plugins: [gubernautPlugin],
 };
 ```
 
-Every `runtime.useModel(...)` now goes through the governor. On a hard stop the call
-resolves to the governed-refusal text, so the agent sees a coherent refusal rather than a
-runaway or a crash.
+A `Character`'s own `plugins` field takes plugin names, so pass the plugin object to the agent
+as above, or to `new AgentRuntime({ character, plugins: [gubernautPlugin] })`. `gubernautPlugin`
+and `gccPlugin` are the same object; `gccPlugin` is the 1.0.0 name and stays.
 
-## Architecture
+## Read this before you rely on the stop
 
-- `src/gcc-provider.ts`, the framework-agnostic governed transport core with no ElizaOS
-  import. Builds the request, posts to the proxy, reads `x-gcc-posture` and
-  `x-gcc-hard-stop`, and maps a hard stop to the governed refusal. Fully unit-tested.
-- `src/config.ts`, resolves settings from `runtime.getSetting` with environment fallback.
-- `src/index.ts`, the ElizaOS `Plugin` object: `name`, `description`, `config`, `init`
-  which fails fast on a missing key or proxy, and the `models` map keyed by the ElizaOS
-  `ModelType` string values.
+Tiller keeps no session: it reads the conversation each call carries. ElizaOS 1.x hands a model
+call one composed `prompt` and no message list (`GenerateTextParams` in `@elizaos/core` 1.7.2),
+and the plugin sends that prompt as a single user message. **So through stock `useModel` calls,
+Tiller sees no earlier user turn to compare against, and the stop at the fourth try does not
+fire.** Every call still goes only to the proxy, fails closed, and comes back with the posture
+Tiller decided for that message.
 
-## Verify, offline and with no network
+The stop fires when the model handler receives `messages` holding the conversation history, as in
+the devnet run below, which calls the plugin's handler directly with them.
+
+## What your agent sees
+
+- **Ordinary turns** come back from the model as before. When the conversation escalates or
+  loops, Tiller adds an instruction and lowers a temperature the call set.
+- **A stopped call** comes back from your own machine, not the model, as a clear refusal string,
+  and no upstream tokens are spent on it. The agent gets a coherent answer, never a silent drop,
+  a crash, or a reply relayed from upstream.
+- **If the proxy is down**, the call throws `GubernautConnectionError`. The plugin only ever
+  calls the proxy, so a call never falls back to the model ungoverned. At startup, `init` fails
+  fast on a missing key, or a proxy address that is not an `http` or `https` URL. It does not
+  check that the proxy is running.
+
+## Settings
+
+Through environment variables or the character's `settings`.
+
+| Setting | Default | |
+| --- | --- | --- |
+| `GCC_PROXY_URL` | `http://127.0.0.1:8000/v1` | Where Tiller listens |
+| `GCC_UPSTREAM_API_KEY` | `OPENAI_API_KEY` | The key Tiller forwards upstream. Required, from one of the two |
+| `GCC_MODEL_LARGE` | `gpt-4o-mini` | Model id for `TEXT_LARGE` |
+| `GCC_MODEL_SMALL` | `gpt-4o-mini` | Model id for `TEXT_SMALL` |
+| `GCC_MAX_TOKENS` | `1024` | Default completion cap |
+| `GCC_TIMEOUT_MS` | `30000` | Request timeout |
+| `GCC_REFUSAL_TEXT` | built in | The text the agent receives when a call is stopped |
+
+## Run against a chain
+
+On a local EVM devnet (ganache, chain id 31337, not a public testnet), against a contract that
+reverts out of gas on every call, the governed agent sent 3 reverting transactions and was stopped
+at try 4. The ungoverned agent sent 8, the most the test harness allowed it. The run passed the
+conversation history in `messages` to the plugin's model handler directly. The governed account
+kept a strictly higher balance, and
+every transaction has a real hash and gas receipt. The percentage saved on a devnet depends on
+base-fee decay from run to run, so the claim is the transaction counts and the balance, not a
+percentage. The record:
+[receipts/onchain/](https://github.com/thegubernaut/gubernaut/tree/main/receipts/onchain).
+
+## What it does not cover
+
+Tiller governs only the chat completions route; the Responses API gets a 403. It scores only
+messages sent as the user, so a loop made only of assistant and tool messages, such as a model
+re-issuing a failed tool call, is outside what it detects. The full list:
+[docs/LIMITS.md](https://github.com/thegubernaut/gubernaut/blob/main/docs/LIMITS.md).
+
+## Inside
+
+- `src/gcc-provider.ts`: the transport, with no ElizaOS import. Builds the request, posts it to the
+  proxy, reads `x-gcc-posture` and `x-gcc-hard-stop`, and turns a stop into the refusal.
+- `src/config.ts`: settings from `runtime.getSetting`, then the environment.
+- `src/index.ts`: the ElizaOS `Plugin`, with `init` and the `models` map.
+
+Targets the ElizaOS v1 model-handler interface, `@elizaos/core >= 1.0.0`. The published
+`@elizaos/core` 1.7.2 spells model types as `"TEXT_LARGE"`, while the docs say `"text:large"`; the
+plugin registers both spellings.
 
 ```bash
-npm run typecheck   # tsc --noEmit, strict, 0 errors
-npm run test        # node --test, includes hard-stop to governed refusal
-npm run build       # tsup, dual ESM/CJS plus .d.ts into dist/
+npm ci && npm run typecheck && npm test && npm run build   # after npm ci, no network
 ```
 
-The offline typecheck uses a minimal ambient `@elizaos/core` shim in `types/`, which is
-dev-only. At integration time the real peer dependency supersedes it.
+## The rest of Gubernaut
 
-## ElizaOS interface, verified live 2026-07-21
+| Package | What it is |
+| --- | --- |
+| [`gubernaut-sdk`](https://pypi.org/project/gubernaut-sdk/) | **Tiller**. The proxy this plugin talks to |
+| [`@gubernaut/core`](https://www.npmjs.com/package/@gubernaut/core) | **Keel** for JavaScript and TypeScript. The same decision inside your program; your code does the stopping |
+| [`gubernaut-core`](https://crates.io/crates/gubernaut-core) | **Keel** for Rust. Compiles to wasm |
+| [`@gubernaut/plugin-gcc`](https://www.npmjs.com/package/@gubernaut/plugin-gcc) | This plugin, a Tiller client for ElizaOS |
 
-- `docs.elizaos.ai/plugins/reference` for the `Plugin` interface, the `models` map and the
-  model handler shape.
-- `elizaOS/eliza` `@develop`, `packages/docs/runtime/models.mdx`, for the `ModelType`
-  string values (`TEXT_LARGE = "text:large"`, `TEXT_SMALL = "text:small"`), the
-  `runtime.useModel(type, params)` dispatch, and `TextGenerationParams`.
+## License and citation
 
-**Clean-room check against the published `@elizaos/core@1.7.2`, 2026-07-22.** The released
-package's enum *values* are the constant names (`ModelType.TEXT_LARGE === "TEXT_LARGE"`),
-diverging from the `@develop` docs' `"text:large"`. The `models` map therefore registers
-**both spellings** for large and small, sharing one handler each.
+Apache-2.0. The paper is [arXiv:2607.24339](https://arxiv.org/abs/2607.24339), a preprint, not
+peer reviewed. Cite the concept DOI
+[10.5281/zenodo.21303518](https://doi.org/10.5281/zenodo.21303518).
 
-Targets the ElizaOS **v1.x** model-handler interface, `@elizaos/core >= 1.0.0`.
-
-## Citation and license
-
-Licensed under **Apache-2.0**. If you use Gubernaut, please cite the concept
-(all-versions) DOI:
-
-> Gubernaut Research. *Gubernaut Cognitive Controller (GCC).* Zenodo.
-> https://doi.org/10.5281/zenodo.21303518
-
-No consciousness claims. This is a regulation layer, measured and falsifiable.
-Byline: Gubernaut Research.
+[gubernaut.com/tiller](https://gubernaut.com/tiller) ·
+[Repository](https://github.com/thegubernaut/gubernaut) ·
+[Changelog](https://github.com/thegubernaut/gubernaut/blob/main/CHANGELOG.md) ·
+[Issues](https://github.com/thegubernaut/gubernaut/issues)

@@ -113,6 +113,23 @@ Two figures that are deliberately not published as dollars:
 
 ---
 
+## Tiller keeps no session
+
+Tiller rebuilds its state from the user messages inside each request and remembers nothing
+between requests. That is what makes every decision replayable, and it sets what can be stopped.
+
+- **A loop is seen only in the conversation a call carries.** An agent that retries with its
+  history, as chat clients do, is stopped at the fourth try. A client that sends only the latest
+  message, or resends one identical body with no history, is never stopped.
+- **ElizaOS through `@gubernaut/plugin-gcc`.** ElizaOS 1.x hands a model call one composed
+  `prompt` and no message list (`GenerateTextParams` in `@elizaos/core` 1.7.2). The plugin sends
+  that prompt as one user message, so stock `useModel` calls never reach the stop. The stop fires
+  when the plugin's model handler receives `messages` holding the history, as in the devnet run
+  in `receipts/onchain/`.
+- **People repeat too.** A person who types the same short reply four times in a row, such as
+  "continue", is stopped like a loop; alternating two replies is stopped at the fifth.
+  `--no-hard-stop` keeps the postures without the stop.
+
 ## Not measured, therefore not claimed
 
 - **Veto-stage latency as a product number.** The v1 gatekeeper is a remote model call.

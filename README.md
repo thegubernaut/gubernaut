@@ -122,6 +122,8 @@ number is a script output: [receipts/](receipts/). The research record, with the
   reads numbers and no text. That boundary is architectural and not yet adversarially tested.
 - **It does not catch every loop.** Only user messages are scored, so a loop made only of assistant and
   tool messages gets past it.
+- **It keeps no session.** It reads the conversation each call carries, so a client that sends only
+  the latest message is never stopped. Stock ElizaOS, through the plugin, is one of those.
 - **The first three tries are paid.** The stop lands at turn 4.
 
 Read [docs/LIMITS.md](docs/LIMITS.md) before you deploy it.

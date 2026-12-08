@@ -6,18 +6,20 @@
 # 1.0.1 exists to give that name a forwarding address: it re-exports
 # `gubernaut-core` and its README says where to go.
 #
-# This is deliberately NOT a member of any workspace and is published by hand,
-# after `gubernaut-core` 1.0.1 is on the index. See PUBLISH_1.0.1_SYNC.md.
+# This is deliberately NOT a member of any workspace. The publish workflow
+# (.github/workflows/publish.yml) publishes it right after `gubernaut-core` of the
+# same version, and `cargo publish` waits until that version is on the index.
 name = "gcc-core"
-version = "1.0.3"
+version = "1.0.4"
 edition = "2021"
-description = "DEPRECATED — renamed to `gubernaut-core`. This is a re-export shim; use gubernaut-core instead."
+description = "Deprecated: renamed to gubernaut-core. This crate only re-exports it; depend on gubernaut-core instead."
 license = "Apache-2.0"
 readme = "README.md"
-keywords = ["llm", "agents", "governance", "deprecated", "deterministic"]
+keywords = ["llm", "ai-agents", "agent-loop", "deprecated", "deterministic"]
 categories = ["algorithms", "science"]
 repository = "https://github.com/thegubernaut/gubernaut"
 homepage = "https://gubernaut.com"
+documentation = "https://docs.rs/gubernaut-core"
 
 [package.metadata.gubernaut]
 doi = "10.5281/zenodo.21303518"
@@ -37,4 +39,4 @@ crate-type = ["lib"]
 # `gubernaut-core` 1.0.1 is on the index; `cargo publish` strips the path and
 # ships the version requirement. Publishing this shim still REQUIRES
 # the gubernaut-core version it names to be live first, or the upload is rejected.
-gubernaut-core = { version = "1.0.3", path = "../rust" }
+gubernaut-core = { version = "1.0.4", path = "../rust" }
