@@ -12,6 +12,10 @@ the next one, never by rewriting a published artifact.
 and every decision are the same as 1.0.3, and the same tests pass. A registry shows the README and
 the metadata a version was published with, so new pages need a new version.
 
+**1.0.4 is the first published version since 1.0.1.** 1.0.3 was tagged and never published to
+any registry, because 1.0.4 was ready the same morning; everything listed under 1.0.3 and 1.0.2
+below ships in 1.0.4.
+
 ### Changed
 
 - The README of each of the five packages, which is the page PyPI, npm and crates.io show, now
@@ -25,7 +29,7 @@ the metadata a version was published with, so new pages need a new version.
   is byte-identical, sha256 `834015d7…`.
 - The four `PUBLISH_*.md` runbooks moved from the repository root to `docs/releases/`, beside a
   new `docs/releases/README.md` that says how a release is made now.
-- All five packages move to 1.0.4 together, as they moved to 1.0.3.
+- All five packages move from 1.0.1 to 1.0.4 together.
 
 ### Fixed
 
@@ -50,11 +54,11 @@ Statements on the earlier package pages that the code does not bear out. The cod
 
 - `.github/workflows/publish.yml` publishes a version tag to crates.io, PyPI and npm with no
   stored credential: each registry trusts the workflow through OpenID Connect. It runs only by
-  hand, and its upload job waits for the maintainer's approval. 1.0.3 was its first release.
+  hand, and its upload job waits for the maintainer's approval. 1.0.4 was its first release.
 - `tools/release_check.py` checks that every place a version is written agrees with the tag
   before anything is uploaded, and shows itself catching a planted mismatch.
 
-## [1.0.3] - 2026-12-08
+## [1.0.3] - 2026-12-08, tagged, never published; these changes ship in 1.0.4
 
 **All five packages move to 1.0.3 together**, so every install option names the same version:
 `gubernaut-sdk` (PyPI), `@gubernaut/core` and `@gubernaut/plugin-gcc` (npm), `gubernaut-core` and

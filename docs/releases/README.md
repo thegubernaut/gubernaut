@@ -45,6 +45,6 @@ kept as the record of what was checked and why.
 
 - [`PUBLISH_1.0.1.md`](PUBLISH_1.0.1.md)
 - [`PUBLISH_1.0.2.md`](PUBLISH_1.0.2.md) and its [addendum](PUBLISH_1.0.2_ADDENDUM.md):
-  prepared, never published; 1.0.3 carries its changes
-- [`PUBLISH_1.0.3.md`](PUBLISH_1.0.3.md): written before the workflow; 1.0.3 was then the
-  workflow's first release
+  prepared, never published; its changes ship in 1.0.4
+- [`PUBLISH_1.0.3.md`](PUBLISH_1.0.3.md): written before the workflow. 1.0.3 was tagged and
+  never published; 1.0.4 carries its changes and was the workflow's first release

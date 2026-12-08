@@ -1,4 +1,9 @@
-# 1.0.3 · ready to publish
+# 1.0.3 · tagged, never published
+
+**Superseded, 2026-12-08:** `v1.0.3` was tagged and its publish run was cancelled before any
+upload. No registry holds 1.0.3. 1.0.4 carries everything below, with rewritten package pages,
+and was published by `.github/workflows/publish.yml`. This file stays as the record of what was
+checked.
 
 **Status, 2026-12-08:** on `main`, tagged `v1.0.3`, every check green on the machine that
 prepared it. Every registry still serves 1.0.1. The registry uploads need the maintainer's own

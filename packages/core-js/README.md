@@ -146,7 +146,7 @@ The tests need Node 22.6 or newer; the package itself supports Node 18 and up.
 The measured record is in [receipts/](https://github.com/thegubernaut/gubernaut/tree/main/receipts).
 
 **On 1.0.1 or 1.0.2?** Upgrade. Those versions read `null`, `true` and numeric strings as numbers
-in `tick()`, and did not check the state passed to `create()`; both are fixed since 1.0.3. The
+in `tick()`, and did not check the state passed to `create()`; both are fixed in 1.0.4. The
 details, and a workaround if you cannot upgrade:
 [docs/LIMITS.md](https://github.com/thegubernaut/gubernaut/blob/main/docs/LIMITS.md#known-faults-in-10x).
 A result that disagrees is the most useful kind:
