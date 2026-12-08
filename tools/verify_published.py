@@ -326,11 +326,14 @@ def verify_npm():
     d = tmp("gnpm_")
     open(os.path.join(d, "package.json"), "w", encoding="utf-8").write(
         json.dumps({"name": "probe", "private": True, "version": "1.0.0", "type": "module"}))
+    # --prefer-online: npm keeps a package's version list in its local cache for about five
+    # minutes. A run started right after the upload cached the list without the new version,
+    # and every retry read that cache (8 Dec 2026, 1.0.4). The registry is the thing checked.
     r = retry_install("npm", lambda: run(
-        [npm, "install", "--silent", "--no-audit", "--no-fund",
+        [npm, "install", "--prefer-online", "--no-audit", "--no-fund",
          f"{CORE_JS}@{CORE_JS_VER}", f"{PLUGIN}@{PLUGIN_VER}"], cwd=d, timeout=900))
     if r.returncode:
-        bad(f"npm install failed: {r.stderr[-500:]}")
+        bad(f"npm install failed: {(r.stderr or r.stdout)[-500:]}")
         return
     ok("both packages installed from the registry")
 
